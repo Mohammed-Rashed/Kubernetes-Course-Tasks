@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: Service
+
+
+metadata:
+  name: db-read
+  namespace: shop
+
+spec:
+  type: ClusterIP
+
+  selector:
+    app: mysql
+    role: replica
+
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: 3306
+      protocol: TCP
