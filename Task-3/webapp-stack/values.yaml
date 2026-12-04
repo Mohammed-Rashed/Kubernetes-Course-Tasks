@@ -1,0 +1,27 @@
+app:
+  replicaCount: 2
+  image: {repository: webapp-api, tag: task3}
+  title: hello in MLOPS MENA COMMUNITY
+  environment: dev
+mysql:
+  write:
+    replicaCount: 1
+    image: {repository: webapp-mysql, tag: task3}
+  read:
+    replicaCount: 2
+    image: {repository: webapp-mysql, tag: task3}
+  auth:
+    database: webapp
+    user: webapp
+    # Disposable lab passwords only; do not use in production.
+    password: webapp123
+    rootPassword: rootpass123
+    replicationPassword: repl123
+    replicationUser: repl
+storage:
+  pv:
+    size: 2Gi
+    node: minikube-m02
+    path: /data/webapp-mysql
+  pvc:
+    size: 2Gi
