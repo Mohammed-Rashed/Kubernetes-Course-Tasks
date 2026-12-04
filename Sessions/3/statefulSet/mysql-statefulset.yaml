@@ -1,11 +1,9 @@
 apiVersion: apps/v1
 kind: StatefulSet
 
-
 metadata:
   name: mysql
   namespace: shop
-
 
 spec:
   serviceName: mysql
@@ -23,7 +21,6 @@ spec:
     spec:
       initContainers:
         - name: init-mysql
-
           image: busybox:1.36
 
           command:
@@ -33,12 +30,13 @@ spec:
               set -eu
 
               ordinal=${POD_NAME##*-}
-
               server_id=$((100 + ordinal))
 
-              cp /config/replication.cnf /generated/replication.cnf
+              cp /config/replication.cnf \
+                 /generated/replication.cnf
 
-              echo "server-id=$server_id" >> /generated/replication.cnf
+              echo "server-id=$server_id" \
+                >> /generated/replication.cnf
 
           env:
             - name: POD_NAME
@@ -53,6 +51,7 @@ spec:
 
             - name: generated-config
               mountPath: /generated
+
       containers:
         - name: mysql
           image: mysql:8.4
@@ -64,6 +63,16 @@ spec:
             - secretRef:
                 name: db-secret
 
+          readinessProbe:
+            exec:
+              command:
+                - mysqladmin
+                - ping
+                - -h
+                - "127.0.0.1"
+            initialDelaySeconds: 10
+            periodSeconds: 5
+
           volumeMounts:
             - name: data
               mountPath: /var/lib/mysql
@@ -73,16 +82,13 @@ spec:
               subPath: replication.cnf
               readOnly: true
 
-
       volumes:
         - name: mysql-config
           configMap:
             name: mysql-config
 
         - name: generated-config
-          emptyDir: { }
-
-
+          emptyDir: {}
 
   volumeClaimTemplates:
     - metadata:
