@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webapp-stack
+description: Course Task 3 - MySQL read/write replication
+version: 0.1.0
+appVersion: task3
+type: application
