@@ -1,0 +1,4 @@
+task3 / /health: kubectl kustomize parsed the Application and all chart YAML after offline substitution.
+task5 / /ready: kubectl kustomize parsed the Application and all chart YAML after offline substitution.
+Python syntax passed. Isolated tests with database stubs passed for health, readiness, and either database failing.
+Offline substitution is not Helm rendering. Helm lint, Helm template, and all cluster checks remain pending.
