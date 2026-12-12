@@ -1,0 +1,29 @@
+app:
+  replicaCount: 2
+  image: {repository: webapp-api, tag: task5}
+  title: hello in MLOPS MENA COMMUNITY
+  environment: dev
+  readinessPath: /ready
+  preferredNode: ""
+  pdb:
+    minAvailable: 1
+
+mysql:
+  existingSecret: webapp-mysql-credentials
+  write:
+    replicaCount: 1
+    image: {repository: webapp-mysql, tag: task3}
+  read:
+    replicaCount: 2
+    image: {repository: webapp-mysql, tag: task3}
+  auth:
+    database: webapp
+    replicationUser: repl
+
+storage:
+  pv:
+    size: 2Gi
+    node: minikube-m02
+    path: /data/webapp-mysql
+  pvc:
+    size: 2Gi

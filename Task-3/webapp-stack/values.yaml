@@ -3,6 +3,7 @@ app:
   image: {repository: webapp-api, tag: task3}
   title: hello in MLOPS MENA COMMUNITY
   environment: dev
+  readinessPath: /ready
 mysql:
   write:
     replicaCount: 1
