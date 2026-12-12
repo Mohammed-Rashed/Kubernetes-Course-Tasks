@@ -18,7 +18,7 @@ The [cluster preflight log](verification/cluster-preflight.txt) records the imag
 | Initial dev values | [environments/dev/values.yaml](environments/dev/values.yaml) |
 | Argo CD Application | [argocd/application.yaml](argocd/application.yaml) |
 | Task 5 image source | [webapp](webapp) |
-| Capture commands and PNGs | [screenshots](screenshots) |
+| PNG screenshots | [screenshots](screenshots) |
 
 The API checks process health on `/health` and queries both MySQL services on `/ready`. Its two replicas use a rolling update with one surge Pod, zero unavailable Pods, a 30-second termination grace period, and a five-second preStop hook. The PDB allows a voluntary eviction while at least one API Pod is healthy. Both MySQL deployments use startup and liveness pings and an authenticated readiness query.
 
@@ -104,7 +104,7 @@ Wait for `Synced` and `Healthy`. In a separate terminal run `kubectl -n ingress-
 
 ## 4. Release, self-heal, and roll back
 
-Start the request loop in [the evidence instructions](screenshots/README.md) before editing Git. Keep the monitor running through the rollout and check it records both versions and zero failures.
+Run `bash capture.sh release` from the Task 5 directory before editing Git. Keep the monitor running through the rollout and check it records both versions and zero failures.
 
 ```bash
 # In the webapp-gitops checkout on main
