@@ -1,37 +1,75 @@
-# Verification evidence
+# Session 5 screenshots
 
-Capture these files on the Ubuntu VM after the corresponding checks pass.
-
-| File | Screen to capture |
-| --- | --- |
-| `01-argocd-synced-healthy.png` | Argo CD Application details for `webapp`, with both `Synced` and `Healthy` visible. Run `kubectl -n argocd port-forward svc/argocd-server 8443:443` and open [localhost:8443](https://localhost:8443). Keep the login screen and credentials outside the capture. |
-| `02-zero-downtime-release.png` | The request log with the last `task3` and first `task5` responses, plus response and failure counts. |
-| `03-self-healing.png` | The Deployment watch started before scaling, showing five desired replicas and the return to two ready replicas. |
-| `04-node-drain.png` | The PDB before drain, drain and uncordon output, and the HTTP failure count from a monitor active throughout the drain. |
-
-With the Ingress port-forward active, run this loop in Bash before the release. Stop it with Ctrl+C after the rollout stabilizes. For the drain, repeat the loop with `node-drain.log` in place of `zero-downtime-release.log`.
+Run the Bash commands from the shared `Task-5` directory on Ubuntu:
 
 ```bash
-set -o pipefail
-while true; do
-  ts="$(date -Is)"
-  if version="$(curl -fsS --max-time 2 http://127.0.0.1:8080/api/info |
-    jq -er '.version | select(. == "task3" or . == "task5")')"; then
-    printf '%s version=%s\n' "$ts" "$version"
-  else
-    printf '%s FAILED\n' "$ts"
-  fi
-  sleep 0.5
-done 2>&1 | tee zero-downtime-release.log
+cd /mnt/hgfs/kubernates/Kubernetes-Course-Tasks/Task-5
 ```
 
-For the release screenshot, display the transition and totals with:
+Save the four PNGs in this directory. Command logs are kept in [verification](../verification).
+
+## 01-argocd-synced-healthy.png
 
 ```bash
-grep 'version=task3$' zero-downtime-release.log | tail -5
-grep 'version=task5$' zero-downtime-release.log | head -5
-grep -c 'version=' zero-downtime-release.log
-grep -c 'FAILED' zero-downtime-release.log
+bash capture.sh ui
 ```
 
-If screen capture is unavailable, save the real outputs, including the request logs and the Deployment watch output, here as timestamped text logs. Review any capture for credentials and guestbook data before publishing it.
+Open [Argo CD on localhost](https://localhost:8443) in the Ubuntu browser, log in as `admin`, and open `webapp`. Capture the page with `Synced` and `Healthy`. To display the initial password, use a separate terminal and close it before taking the screenshot:
+
+```bash
+kubectl --context=minikube -n argocd get secret argocd-initial-admin-secret \
+  -o jsonpath='{.data.password}' | base64 -d
+echo
+```
+
+## 02-zero-downtime-release.png
+
+Start the HTTP monitor on Ubuntu:
+
+```bash
+bash capture.sh release
+```
+
+When it prints `Monitoring started`, run this in Windows PowerShell from the `Task-5` directory using the GitHub credentials already configured there:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\publish-release.ps1 release
+```
+
+The release also gives the API a scheduling preference for `minikube-m03`, so the later drain can exercise a worker. The preference permits replacement Pods on the other nodes during the drain.
+
+Capture the Ubuntu terminal when it shows both versions and `Failed requests: 0`.
+
+## 03-self-healing.png
+
+After the task5 release, run on Ubuntu:
+
+```bash
+bash capture.sh self-heal
+```
+
+Capture the manual scale to five and the automatic return to two ready replicas.
+
+## Rollback and re-release
+
+Run from Windows PowerShell:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\publish-release.ps1 rollback
+```
+
+Wait for `Synced` and `Healthy` and check that `/api/info` reports `task3` via the ingress port-forward. Re-release only after checking the rollback:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\publish-release.ps1 re-release
+```
+
+Once `/api/info` reports `task5` and Argo CD is healthy again, run the drain check.
+
+## 04-node-drain.png
+
+```bash
+bash capture.sh drain
+```
+
+The command requires a Ready API Pod on `minikube-m03` and an Ingress controller on another node. It checks the PDB, drains `minikube-m03` while monitoring HTTP, and uncordons it. Capture the PDB, drain results, Ready nodes, and `Failed requests: 0`.

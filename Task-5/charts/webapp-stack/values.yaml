@@ -4,6 +4,7 @@ app:
   title: hello in MLOPS MENA COMMUNITY
   environment: dev
   readinessPath: /ready
+  preferredNode: ""
   pdb:
     minAvailable: 1
 
